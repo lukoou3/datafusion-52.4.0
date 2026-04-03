@@ -140,6 +140,7 @@ impl ColumnarValue {
         })
     }
 
+    /// Projection等执行完表达式后会展开常量返回数组，ColumnarValue::into_array_of_size，函数的参数都是数组
     /// Convert a columnar value into an Arrow [`ArrayRef`] with the specified
     /// number of rows. [`Self::Scalar`] is converted by repeating the same
     /// scalar multiple times which is not as efficient as handling the scalar

@@ -270,6 +270,7 @@ impl PhysicalExpr for ScalarFunctionExpr {
             .iter()
             .all(|arg| matches!(arg, ColumnarValue::Scalar(_)));
 
+        // 函数执行
         // evaluate the function
         let output = self.fun.invoke_with_args(ScalarFunctionArgs {
             args,

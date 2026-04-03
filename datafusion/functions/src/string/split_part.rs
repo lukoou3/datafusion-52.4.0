@@ -64,6 +64,7 @@ impl Default for SplitPartFunc {
 impl SplitPartFunc {
     pub fn new() -> Self {
         Self {
+            // 函数参数的描述, TypeSignature::Coercible允许类型转换
             signature: Signature::coercible(
                 vec![
                     Coercion::new_exact(TypeSignatureClass::Native(logical_string())),
@@ -120,6 +121,7 @@ impl ScalarUDFImpl for SplitPartFunc {
 
         // Unpack the ArrayRefs from the arguments
         let n_array = as_int64_array(&args[2])?;
+        // 这字符串的类型有点多
         let result = match (args[0].data_type(), args[1].data_type()) {
             (DataType::Utf8View, DataType::Utf8View) => {
                 split_part_impl::<&StringViewArray, &StringViewArray, i32>(
@@ -157,6 +159,7 @@ impl ScalarUDFImpl for SplitPartFunc {
                 )
             }
             (DataType::Utf8, DataType::Utf8) => {
+                // 函数实现
                 split_part_impl::<&GenericStringArray<i32>, &GenericStringArray<i32>, i32>(
                     &args[0].as_string::<i32>(),
                     &args[1].as_string::<i32>(),
@@ -212,6 +215,7 @@ where
 {
     let mut builder: GenericStringBuilder<StringArrayLen> = GenericStringBuilder::new();
 
+    // arrow的数组竟然可以迭代，这样简单多了
     string_array
         .iter()
         .zip(delimiter_array.iter())
@@ -219,6 +223,7 @@ where
         .try_for_each(|((string, delimiter), n)| -> Result<(), DataFusionError> {
             match (string, delimiter, n) {
                 (Some(string), Some(delimiter), Some(n)) => {
+                    // 只有全部不是null才计算，这里使用match很方便
                     let split_string: Vec<&str> = string.split(delimiter).collect();
                     let len = split_string.len();
 

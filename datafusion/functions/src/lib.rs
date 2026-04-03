@@ -166,6 +166,7 @@ pub mod expr_fn {
     pub use super::unicode::expr_fn::*;
 }
 
+/// 默认所有的函数
 /// Return all default functions
 pub fn all_default_functions() -> Vec<Arc<ScalarUDF>> {
     core::functions()

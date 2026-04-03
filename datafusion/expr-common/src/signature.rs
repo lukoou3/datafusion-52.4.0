@@ -961,6 +961,7 @@ fn get_data_types(native_type: &NativeType) -> Vec<DataType> {
     }
 }
 
+/// 表示函数参数的类型强制转换规则，为源类型指定所需的类型和可选的隐式强制转换规则。
 /// Represents type coercion rules for function arguments, specifying both the desired type
 /// and optional implicit coercion rules for source types.
 ///

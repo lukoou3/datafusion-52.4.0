@@ -121,6 +121,7 @@ pub fn evaluate_expressions_to_arrays_with_metrics<'a>(
         .enumerate()
         .map(|(idx, e)| {
             let _timer = metrics.and_then(|m| m.scoped_timer(idx));
+            // 执行完表达式后会展开常量返回数组，ColumnarValue::into_array_of_size，函数的参数都是数组
             e.evaluate(batch)
                 .and_then(|col| col.into_array_of_size(num_rows))
         })

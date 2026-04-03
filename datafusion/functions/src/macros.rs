@@ -105,6 +105,9 @@ macro_rules! export_functions {
     };
 }
 
+/// 创建udf函数的宏
+/// 创建 ScalarUDF 单例的 $UDF 函数，以及一个名为 $NAME 的函数，该函数返回此单例。
+/// 可选择使用自定义构造函数$CTOR，若未指定，则默认使用 $UDF::new()。
 /// Creates a singleton `ScalarUDF` of the `$UDF` function and a function
 /// named `$NAME` which returns that singleton. Optionally use a custom constructor
 /// `$CTOR` which defaults to `$UDF::new()` if not specified.

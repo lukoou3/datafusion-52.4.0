@@ -43,6 +43,8 @@ pub mod starts_with;
 pub mod to_hex;
 pub mod upper;
 pub mod uuid;
+
+// 使用宏创建函数
 // create UDFs
 make_udf_function!(ascii::AsciiFunc, ascii);
 make_udf_function!(bit_length::BitLengthFunc, bit_length);

@@ -649,6 +649,7 @@ pub trait ScalarUDFImpl: Debug + DynEq + DynHash + Send + Sync {
         true
     }
 
+    /// 函数执行
     /// Invoke the function returning the appropriate result.
     ///
     /// # Performance
