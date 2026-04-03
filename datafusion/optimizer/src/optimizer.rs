@@ -226,9 +226,10 @@ impl Default for Optimizer {
 impl Optimizer {
     /// Create a new optimizer using the recommended list of rules
     pub fn new() -> Self {
+        // 默认的优化器, 开启debug日志就能看到每个规则是否生效了
         let rules: Vec<Arc<dyn OptimizerRule + Sync + Send>> = vec![
             Arc::new(OptimizeUnions::new()),
-            Arc::new(SimplifyExpressions::new()),
+            Arc::new(SimplifyExpressions::new()), // 常量折叠在这个规则里
             Arc::new(ReplaceDistinctWithAggregate::new()),
             Arc::new(EliminateJoin::new()),
             Arc::new(DecorrelatePredicateSubquery::new()),
@@ -304,6 +305,8 @@ impl TreeNodeRewriter for Rewriter<'_> {
 }
 
 impl Optimizer {
+
+    /// 优化LogicalPlan，看着和spark sql也很相似
     /// Optimizes the logical plan by applying optimizer rules, and
     /// invoking observer function after each call
     pub fn optimize<F>(

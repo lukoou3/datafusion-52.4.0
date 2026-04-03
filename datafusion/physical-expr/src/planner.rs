@@ -113,6 +113,7 @@ pub fn create_physical_expr(
 ) -> Result<Arc<dyn PhysicalExpr>> {
     let input_schema = input_dfschema.as_arrow();
 
+    // 逻辑表达式转物理表达式, expr => physical_expr, PhysicalExpr可以调用evaluate方法执行
     match e {
         Expr::Alias(Alias { expr, metadata, .. }) => {
             if let Expr::Literal(v, prior_metadata) = expr.as_ref() {
@@ -132,6 +133,7 @@ pub fn create_physical_expr(
             let idx = input_dfschema.index_of_column(c)?;
             Ok(Arc::new(Column::new(&c.name, idx)))
         }
+        // 常量
         Expr::Literal(value, metadata) => Ok(Arc::new(Literal::new_with_metadata(
             value.clone(),
             metadata.clone(),
@@ -197,6 +199,7 @@ pub fn create_physical_expr(
             );
             create_physical_expr(&binary_op, input_dfschema, execution_props)
         }
+        // binary表达式执行, PhysicalExpr
         Expr::BinaryExpr(BinaryExpr { left, op, right }) => {
             // Create physical expressions for left and right operands
             let lhs = create_physical_expr(left, input_dfschema, execution_props)?;
@@ -315,6 +318,7 @@ pub fn create_physical_expr(
             input_dfschema,
             execution_props,
         )?),
+        // Scalar函数
         Expr::ScalarFunction(ScalarFunction { func, args }) => {
             let physical_args =
                 create_physical_exprs(args, input_dfschema, execution_props)?;

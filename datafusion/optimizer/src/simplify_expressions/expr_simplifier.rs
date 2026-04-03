@@ -225,6 +225,7 @@ impl<S: SimplifyInfo> ExprSimplifier<S> {
         mut expr: Expr,
     ) -> Result<(Transformed<Expr>, u32)> {
         let mut simplifier = Simplifier::new(&self.info);
+        // 常量折叠
         let mut const_evaluator = ConstEvaluator::try_new(self.info.execution_props())?;
         let mut shorten_in_list_simplifier = ShortenInListSimplifier::new();
         let guarantees_map: HashMap<&Expr, &NullableInterval> =
@@ -541,6 +542,7 @@ impl TreeNodeRewriter for ConstEvaluator<'_> {
         // stack as not ok (as all parents have at least one child or
         // descendant that can not be evaluated
 
+        // 判断是否可以常量折叠
         if !Self::can_evaluate(&expr) {
             // walk back up stack, marking first parent that is not mutable
             let parent_iter = self.can_evaluate.iter_mut().rev();
@@ -629,6 +631,8 @@ impl<'a> ConstEvaluator<'a> {
         }
     }
 
+    /// 就是常量折叠
+    /// 表达式可以在计划时求值吗（假设它的所有子表达式都可以求值）？
     /// Can the expression be evaluated at plan time, (assuming all of
     /// its children can also be evaluated)?
     fn can_evaluate(expr: &Expr) -> bool {

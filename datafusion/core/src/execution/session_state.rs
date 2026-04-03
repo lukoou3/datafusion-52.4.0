@@ -630,6 +630,9 @@ impl SessionState {
         &self.query_planner
     }
 
+    /// 应用optimizer rules优化LogicalPlan，和spark sql类似
+    ///  [Analyzer::execute_and_check] 获取analyzed plan
+    ///  [Optimizer::optimize] 获取optimized plan
     /// Optimizes the logical plan by applying optimizer rules.
     pub fn optimize(&self, plan: &LogicalPlan) -> datafusion_common::Result<LogicalPlan> {
         if let LogicalPlan::Explain(e) = plan {
@@ -721,7 +724,9 @@ impl SessionState {
         &self,
         logical_plan: &LogicalPlan,
     ) -> datafusion_common::Result<Arc<dyn ExecutionPlan>> {
+        // 分析 + 优化
         let logical_plan = self.optimize(logical_plan)?;
+        // 创建物理计划
         self.query_planner
             .create_physical_plan(&logical_plan, self)
             .await

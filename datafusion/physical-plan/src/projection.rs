@@ -297,6 +297,7 @@ impl ExecutionPlan for ProjectionExec {
         );
 
         let projector = self.projector.with_metrics(&self.metrics, partition);
+        // 返回ProjectionStream，执行的逻辑在ProjectionStream
         Ok(Box::pin(ProjectionStream::new(
             projector,
             self.input.execute(partition, context)?,
@@ -460,11 +461,14 @@ struct ProjectionStream {
 impl Stream for ProjectionStream {
     type Item = Result<RecordBatch>;
 
+    /// 获取数据，和spark rdd compute方法类型，会调用上游返回数据
     fn poll_next(
         mut self: Pin<&mut Self>,
         cx: &mut Context<'_>,
     ) -> Poll<Option<Self::Item>> {
+        // 从input获取数据后进行project后返回
         let poll = self.input.poll_next_unpin(cx).map(|x| match x {
+            // project操作
             Some(Ok(batch)) => Some(self.batch_project(&batch)),
             other => other,
         });

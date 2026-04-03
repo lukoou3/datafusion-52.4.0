@@ -184,6 +184,7 @@ pub struct DefaultPhysicalPlanner {
 
 #[async_trait]
 impl PhysicalPlanner for DefaultPhysicalPlanner {
+    /// 从逻辑计划创建物理计划
     /// Create a physical plan from a logical plan
     async fn create_physical_plan(
         &self,
@@ -196,10 +197,12 @@ impl PhysicalPlanner for DefaultPhysicalPlanner {
         {
             return Ok(plan);
         }
+        // 创建physical plan
         let plan = self
             .create_initial_plan(logical_plan, session_state)
             .await?;
 
+        // 优化physical plan
         self.optimize_physical_plan(plan, session_state, |_, _| {})
     }
 
@@ -446,6 +449,7 @@ impl DefaultPhysicalPlanner {
         Ok(Some(plan))
     }
 
+    /// 逻辑计划到物理计划，LogicalPlan => ExecutionPlan
     /// Given a single LogicalPlan node, map it to its physical ExecutionPlan counterpart.
     async fn map_logical_node_to_physical(
         &self,
@@ -454,6 +458,7 @@ impl DefaultPhysicalPlanner {
         children: ChildrenContainer,
     ) -> Result<Arc<dyn ExecutionPlan>> {
         let exec_node: Arc<dyn ExecutionPlan> = match node {
+            // 表扫描
             // Leaves (no children)
             LogicalPlan::TableScan(TableScan {
                 source,
@@ -915,6 +920,7 @@ impl DefaultPhysicalPlanner {
                     Arc::clone(&physical_input_schema),
                 )?)
             }
+            // Projection，最常见的查询， 创建project的物理执行计划, ProjectionExec
             LogicalPlan::Projection(Projection { input, expr, .. }) => self
                 .create_project_physical_exec(
                     session_state,
@@ -2543,6 +2549,7 @@ impl DefaultPhysicalPlanner {
         Ok(mem_exec)
     }
 
+    /// 创建project的物理执行计划, 创建[ProjectionExec]
     fn create_project_physical_exec(
         &self,
         session_state: &SessionState,
@@ -2552,6 +2559,7 @@ impl DefaultPhysicalPlanner {
     ) -> Result<Arc<dyn ExecutionPlan>> {
         let input_logical_schema = input.as_ref().schema();
         let input_physical_schema = input_exec.schema();
+        // 物理执行表达式
         let physical_exprs = expr
             .iter()
             .map(|e| {
@@ -2583,6 +2591,7 @@ impl DefaultPhysicalPlanner {
                     physical_name(e)
                 };
 
+                // expr => physical_expr
                 let physical_expr =
                     self.create_physical_expr(e, input_logical_schema, session_state);
 

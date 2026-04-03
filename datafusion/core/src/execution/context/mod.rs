@@ -112,6 +112,7 @@ mod parquet;
 
 #[cfg(feature = "avro")]
 mod avro;
+mod session_test;
 
 /// DataFilePaths adds a method to convert strings and vector of strings to vector of [`ListingTableUrl`] URLs.
 /// This allows methods such [`SessionContext::read_csv`] and [`SessionContext::read_avro`]

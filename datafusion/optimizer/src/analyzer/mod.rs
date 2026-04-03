@@ -83,11 +83,12 @@ impl Default for Analyzer {
 }
 
 impl Analyzer {
+    /// 创建默认的分析器
     /// Create a new analyzer using the recommended list of rules
     pub fn new() -> Self {
         let rules: Vec<Arc<dyn AnalyzerRule + Send + Sync>> = vec![
             Arc::new(ResolveGroupingFunction::new()),
-            Arc::new(TypeCoercion::new()),
+            Arc::new(TypeCoercion::new()), // 类型转换规则
         ];
         Self::with_rules(rules)
     }
@@ -147,8 +148,10 @@ impl Analyzer {
             };
         let rules = expr_to_function.iter().chain(self.rules.iter());
 
+        // 应用分析规则
         // TODO add common rule executor for Analyzer and Optimizer
         for rule in rules {
+            // 应用每个规则
             new_plan = rule
                 .analyze(new_plan, config)
                 .map_err(|e| e.context(rule.name()))?;

@@ -279,6 +279,7 @@ impl DataFrame {
         self.session_state.create_logical_expr(sql, df_schema)
     }
 
+    /// 创建物理计划
     /// Consume the DataFrame and produce a physical plan
     pub async fn create_physical_plan(self) -> Result<Arc<dyn ExecutionPlan>> {
         self.session_state.create_physical_plan(&self.plan).await
@@ -1428,6 +1429,7 @@ impl DataFrame {
     /// ```
     pub async fn collect(self) -> Result<Vec<RecordBatch>> {
         let task_ctx = Arc::new(self.task_ctx());
+        // 创建物理计划
         let plan = self.create_physical_plan().await?;
         collect(plan, task_ctx).await
     }
