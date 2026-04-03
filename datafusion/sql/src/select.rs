@@ -68,6 +68,9 @@ struct AggregatePlanResult {
 }
 
 impl<S: ContextProvider> SqlToRel<'_, S> {
+    /// 从sql select生成LogicalPlan，和spark sql的逻辑差不多
+    /// LogicalPlan和spark sql中类似，因为不能动态解析类型，使用enum包装：https://docs.rs/datafusion/latest/datafusion/logical_expr/enum.LogicalPlan.html
+    /// 另一个比较重要的Expr也是使用enum包装：https://docs.rs/datafusion/latest/datafusion/logical_expr/enum.Expr.html
     /// Generate a logic plan from an SQL select
     pub(super) fn select_to_plan(
         &self,
@@ -90,10 +93,12 @@ impl<S: ContextProvider> SqlToRel<'_, S> {
             return not_impl_err!("SORT BY");
         }
 
+        // 从from构建LogicalPlan, 就是relation，LogicalPlan::TableScan
         // Process `from` clause
         let plan = self.plan_from_tables(select.from, planner_context)?;
         let empty_from = matches!(plan, LogicalPlan::EmptyRelation(_));
 
+        // 应用where过滤，LogicalPlan::Filter
         // Process `where` clause
         let base_plan = self.plan_selection(select.selection, plan, planner_context)?;
 
@@ -101,6 +106,7 @@ impl<S: ContextProvider> SqlToRel<'_, S> {
         check_conflicting_windows(&select.named_window)?;
         self.match_window_definitions(&mut select.projection, &select.named_window)?;
 
+        // 解析 select expressions
         // Process the SELECT expressions
         let select_exprs = self.prepare_select_exprs(
             &base_plan,
@@ -109,6 +115,7 @@ impl<S: ContextProvider> SqlToRel<'_, S> {
             planner_context,
         )?;
 
+        // 生成projection
         // Having and group by clause may reference aliases defined in select projection
         let projected_plan = self.project(base_plan.clone(), select_exprs)?;
         let select_exprs = projected_plan.expressions();
@@ -408,6 +415,7 @@ impl<S: ContextProvider> SqlToRel<'_, S> {
             plan
         };
 
+        // 最终的LogicalPlan
         let plan = self.order_by(plan, order_by_rex)?;
         Ok(plan)
     }

@@ -553,7 +553,9 @@ impl SessionState {
         sql: &str,
     ) -> datafusion_common::Result<LogicalPlan> {
         let dialect = self.config.options().sql_parser.dialect;
+        // Sql => Statement
         let statement = self.sql_to_statement(sql, &dialect)?;
+        // Statement => LogicalPlan
         let plan = self.statement_to_plan(statement).await?;
         Ok(plan)
     }

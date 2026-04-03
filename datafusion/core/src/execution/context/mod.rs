@@ -584,6 +584,15 @@ impl SessionContext {
         self.state.read().default_table_options()
     }
 
+    /// 从 SQL查询文本创建一个 [`DataFrame`]， 流程和spark sql类似。
+    ///   [`Self::sql_with_options`] sql转我LogicalPlan，校验，创建DataFrame
+    ///   [`SessionState::create_logical_plan`] Sql => LogicalPlan
+    ///     [`SessionState::sql_to_statement`] Sql => Statement
+    ///     [`SessionState::statement_to_plan`] Query => LogicalPlan
+    ///     [`datafusion_sql::planner::SqlToRel::query_to_plan`] Statement => LogicalPlan，把解析sql返回的Query Statement转为LogicalPlan，Query(Statement)就是AST(抽象语法树)
+    ///   [`Self::execute_logical_plan`] LogicalPlan => DataFrame，和spark类似ddl操作会立马执行，查询仅仅是返回DataFrame，调用collect()等方法时才会执行计划
+    ///   [`DataFrame::collect`] DataFrame => Vec<RecordBatch>，执行此 DataFrame 并将所有生成的 RecordBatch 缓冲到内存中。和spark类似在调用 collect 之前，修改 DataFrame 只会更新一个计划（不会执行实际的计算）。collect 会触发计算。
+    ///
     /// Creates a [`DataFrame`] from SQL query text.
     ///
     /// Note: This API implements DDL statements such as `CREATE TABLE` and

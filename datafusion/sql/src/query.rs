@@ -35,6 +35,7 @@ use sqlparser::ast::{
 use sqlparser::tokenizer::Span;
 
 impl<S: ContextProvider> SqlToRel<'_, S> {
+    /// 把解析sql返回的Query Statement转为LogicalPlan
     /// Generate a logical plan from an SQL query/subquery
     pub(crate) fn query_to_plan(
         &self,
@@ -69,8 +70,10 @@ impl<S: ContextProvider> SqlToRel<'_, S> {
 
         let set_expr = *body;
         let plan = match set_expr {
+            // 大部分走的是这步
             SetExpr::Select(mut select) => {
                 let select_into = select.into.take();
+                // 从sql select生成 LogicalPlan
                 let plan =
                     self.select_to_plan(*select, order_by.clone(), planner_context)?;
                 let plan = self.limit(plan, limit_clause.clone(), planner_context)?;
