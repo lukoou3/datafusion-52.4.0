@@ -718,6 +718,7 @@ where
     NullValueArrType: StringArrayType<'a>,
     StringBuilderType: StringArrayBuilderType,
 {
+    // string list类型的数组构建
     let mut list_builder = ListBuilder::new(string_builder);
 
     match null_value_array {

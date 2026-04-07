@@ -122,6 +122,7 @@ impl PhysicalExpr for Column {
         Ok(input_schema.field(self.index).is_nullable())
     }
 
+    /// 计算列引用表达式, 可以看到直接返回原始的ArrayRef，共享输入列，不会创建新的Array
     /// Evaluate the expression
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         self.bounds_check(batch.schema().as_ref())?;

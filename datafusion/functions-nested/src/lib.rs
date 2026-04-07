@@ -125,11 +125,12 @@ pub mod expr_fn {
     pub use super::string::string_to_array;
 }
 
+/// 默认所有的嵌套类型函数
 /// Return all default nested type functions
 pub fn all_default_nested_functions() -> Vec<Arc<ScalarUDF>> {
     vec![
         string::array_to_string_udf(),
-        string::string_to_array_udf(),
+        string::string_to_array_udf(), // 就是split 函数
         range::range_udf(),
         range::gen_series_udf(),
         dimension::array_dims_udf(),
