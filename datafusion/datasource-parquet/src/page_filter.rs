@@ -43,6 +43,8 @@ use parquet::{
     file::metadata::{ParquetMetaData, RowGroupMetaData},
 };
 
+/// 根据Parquet文件的元数据信息(主要是最大最下值)实现过滤Page(页)
+///
 /// Filters a [`ParquetAccessPlan`] based on the [Parquet PageIndex], if present
 ///
 /// It does so by evaluating statistics from the [`ParquetColumnIndex`] and
@@ -297,8 +299,11 @@ fn update_selection(
     }
 }
 
+/// 过滤剪裁单个row_group中的page。
+/// 返回当前行组中待扫描数据行的行选择集（RowSelection）。
 /// Returns a [`RowSelection`] for the rows in this row group to scan.
 ///
+/// 该行选择集基于页索引与过滤谓词生成，会依据谓词条件，剔除所有可判定无需扫描的数据行区间。
 /// This Row Selection is formed from the page index and the predicate skips row
 /// ranges that can be ruled out based on the predicate.
 ///
@@ -314,6 +319,7 @@ fn prune_pages_in_one_row_group(
     let pruning_stats =
         PagesPruningStatistics::try_new(row_group_index, converter, parquet_metadata)?;
 
+    // 过滤
     // Each element in values is a boolean indicating whether the page may have
     // values that match the predicate (true) or could not possibly have values
     // that match the predicate (false).
@@ -346,8 +352,10 @@ fn prune_pages_in_one_row_group(
             sum_row += *page_row_counts.get(i).unwrap();
         } else {
             let selector = if selected {
+                // 查询的行
                 RowSelector::select(sum_row)
             } else {
+                // 跳过的行
                 RowSelector::skip(sum_row)
             };
             vec.push(selector);

@@ -17,13 +17,19 @@
   under the License.
 -->
 
-# Apache DataFusion Pruning Logic
+# Apache DataFusion Pruning Logic(裁剪逻辑)
+Apache DataFusion 是一款基于 Rust 语言开发的可扩展查询执行框架，以 Apache Arrow 作为内存数据格式。
 
 [Apache DataFusion] is an extensible query execution framework, written in Rust, that uses [Apache Arrow] as its in-memory format.
+
+该软件包是 DataFusion 的子模块，内置数据裁剪逻辑：可结合最小值、最大值、空值数量等统计信息对过滤表达式进行分析，
+从而判定可直接跳过部分文件或文件中的大片数据区间，无需读取原始数据。
 
 This crate is a submodule of DataFusion that contains pruning logic, to analyze filter expressions with
 statistics such as min/max values and null counts, proving files / large subsections of files can be skipped
 without reading the actual data.
+
+绝大多数项目应直接使用 datafusion 主包，该主包已统一导出本模块内容。若你的项目已引入 datafusion 主包，则无需再单独引入此子包。
 
 Most projects should use the [`datafusion`] crate directly, which re-exports
 this module. If you are already using the [`datafusion`] crate, there is no

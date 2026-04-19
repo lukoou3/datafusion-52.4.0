@@ -481,6 +481,7 @@ impl FileOpener for ParquetOpener {
             // If there is a predicate that can be evaluated against the metadata
             if let Some(predicate) = predicate.as_ref() {
                 if enable_row_group_stats_pruning {
+                    // row group过滤剪裁，减少查询数据的关键优化，可能大大减少扫描的数据量，能起到类似稀疏索引的效果
                     row_groups.prune_by_statistics(
                         &physical_file_schema,
                         builder.parquet_schema(),

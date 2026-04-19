@@ -36,6 +36,9 @@ use parquet::{
     file::metadata::RowGroupMetaData,
 };
 
+/// 根据Parquet文件的元数据信息(主要是最大最下值)实现过滤Row Group行组
+/// 这个比Page(页)过滤的数据更多，一个Row Group中包含多个Page
+///
 /// Reduces the [`ParquetAccessPlan`] based on row group level metadata.
 ///
 /// This struct implements the various types of pruning that are applied to a
@@ -97,9 +100,12 @@ impl RowGroupAccessPlanFilter {
             }
         }
     }
+    /// 使用最小值/最大值/空值计数统计信息以及PruningPredicate修剪剩余的行组，以判断谓词是否不可能为真。
+    ///
     /// Prune remaining row groups using min/max/null_count statistics and
     /// the [`PruningPredicate`] to determine if the predicate can not be true.
     ///
+    /// 更新access_plan集合，以标记不应扫描的行组
     /// Updates this set to mark row groups that should not be scanned
     ///
     /// Note: This method currently ignores ColumnOrder
@@ -132,12 +138,15 @@ impl RowGroupAccessPlanFilter {
             arrow_schema,
         };
 
+        // 尝试单次调用完成行组裁剪，向量化计算
         // try to prune the row groups in a single call
         match predicate.prune(&pruning_stats) {
             Ok(values) => {
+                // values[i] 为 false 时，表示该行组 i 无法满足过滤断言条件。
                 // values[i] is false means the predicate could not be true for row group i
                 for (idx, &value) in row_group_indexes.iter().zip(values.iter()) {
                     if !value {
+                        // 跳过行组idx
                         self.access_plan.skip(*idx);
                         metrics.row_groups_pruned_statistics.add_pruned(1);
                     } else {

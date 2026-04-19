@@ -48,6 +48,9 @@ use datafusion_physical_expr::{PhysicalExprRef, expressions as phys_expr};
 use datafusion_physical_expr_common::physical_expr::snapshot_physical_expr_opt;
 use datafusion_physical_plan::{ColumnarValue, PhysicalExpr};
 
+/// PruningPredicate会利用最大值、最小值和空值数量等统计信息分析过滤表达式，旨在证明无需读取实际数据即可跳过某个“容器”（例如 Parquet Row Group），这可能带来显著的性能提升。
+/// https://docs.rs/datafusion/latest/datafusion/physical_optimizer/pruning/struct.PruningPredicate.html
+///
 /// Used to prove that arbitrary predicates (boolean expression) can not
 /// possibly evaluate to `true` given information about a column provided by
 /// [`PruningStatistics`].
@@ -504,6 +507,10 @@ impl PruningPredicate {
         })
     }
 
+    /// 针对每组统计信息，评估剪枝谓词，并返回一个 bool，其含义如下，适用于所有值与统计信息匹配的行：
+    ///   true：可能存在与谓词匹配的行
+    ///   false：不存在任何可能匹配该谓词的行
+    ///
     /// For each set of statistics, evaluates the pruning predicate
     /// and returns a `bool` with the following meaning for a
     /// all rows whose values match the statistics:
