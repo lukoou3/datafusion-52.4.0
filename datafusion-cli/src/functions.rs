@@ -337,6 +337,7 @@ impl TableFunctionImpl for ParquetMetadataFunc {
             }
         };
 
+        // 直接调用parquet的api读取文件的metadata
         let file = File::open(filename.clone())?;
         let reader = SerializedFileReader::new(file)?;
         let metadata = reader.metadata();

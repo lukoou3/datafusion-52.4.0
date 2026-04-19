@@ -234,6 +234,7 @@ async fn main_inner() -> Result<()> {
         ctx.state().catalog_list().clone(),
         ctx.state_weak_ref(),
     )));
+    // cli模式会默认注册parquet_metadata函数
     // register `parquet_metadata` table function to get metadata from parquet files
     ctx.register_udtf("parquet_metadata", Arc::new(ParquetMetadataFunc {}));
 
